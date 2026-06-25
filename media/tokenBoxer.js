@@ -23,7 +23,16 @@
   });
 
   window.addEventListener("message", function (event) {
-    if (!event.data || event.data.type !== "usage") {
+    if (!event.data) {
+      return;
+    }
+
+    if (event.data.type === "previewAttack") {
+      playAttack(event.data.attack);
+      return;
+    }
+
+    if (event.data.type !== "usage") {
       return;
     }
 
@@ -43,6 +52,7 @@
     const remaining = clamp(active.remainingPercent);
     const used = clamp(active.usedPercent);
     const intensity = getIntensity(remaining);
+    const resetText = formatReset(active.resetAt);
 
     arena.classList.remove(
       "intensity-low",
@@ -53,17 +63,16 @@
     arena.classList.add(intensity);
 
     document.getElementById("bagMeterFill").style.width = remaining + "%";
-    document.getElementById("playerMeterFill").style.width = remaining + "%";
-    document.getElementById("xpMeterFill").style.width = used + "%";
     document.getElementById("opponentName").textContent =
       mode === "combined" ? "SANDBAG" : active.label.toUpperCase();
     document.getElementById("mainPercent").textContent = remaining + "% left";
     document.getElementById("mainSource").textContent =
-      active.label + " · " + used + "% used · " + active.source;
+      active.label + " | " + used + "% used | " + active.source;
     document.getElementById("windowLabel").textContent =
-      active.window.toUpperCase() + " window · " + formatUpdated(active.updatedAt);
+      active.window.toUpperCase() + " window | " + formatUpdated(active.updatedAt);
+    document.getElementById("resetInline").textContent = "RESET " + resetText;
     document.getElementById("tokenCount").textContent = formatTokens(active.totalTokens);
-    document.getElementById("resetAt").textContent = formatReset(active.resetAt);
+    document.getElementById("resetAt").textContent = resetText;
     document.getElementById("confidence").textContent = active.confidence;
 
     renderProvider("claude", payload.claude);
@@ -76,11 +85,8 @@
 
   function renderProvider(key, snapshot) {
     const remaining = clamp(snapshot.remainingPercent);
-    const meter = document.getElementById(key + "Meter");
-    const percent = document.getElementById(key + "Percent");
-
-    meter.style.width = remaining + "%";
-    percent.textContent = remaining + "% left";
+    document.getElementById(key + "Meter").style.width = remaining + "%";
+    document.getElementById(key + "Percent").textContent = remaining + "% left";
   }
 
   function updateModeButtons() {
@@ -168,9 +174,16 @@
     arena.classList.remove.apply(arena.classList, attackClasses);
     void arena.offsetWidth;
     arena.classList.add("attack-" + type);
+    document.getElementById("attackCaption").textContent = {
+      jab: "JAB!",
+      "one-two": "ONE-TWO!",
+      hook: "HOOK!",
+      uppercut: "UPPERCUT!"
+    }[type] || "";
 
     attackTimer = setTimeout(function () {
       arena.classList.remove.apply(arena.classList, attackClasses);
+      document.getElementById("attackCaption").textContent = "";
     }, duration);
   }
 

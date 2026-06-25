@@ -49,6 +49,15 @@ export class TokenBoxerViewProvider implements vscode.WebviewViewProvider {
     return payload;
   }
 
+  public previewAttack(
+    attack: "jab" | "one-two" | "hook" | "uppercut"
+  ): void {
+    void this.view?.webview.postMessage({
+      type: "previewAttack",
+      attack
+    });
+  }
+
   private getHtml(webview: vscode.Webview): string {
     const nonce = getNonce();
     const styleUri = webview.asWebviewUri(
@@ -73,65 +82,49 @@ export class TokenBoxerViewProvider implements vscode.WebviewViewProvider {
 <body>
   <main id="app" data-mode="${escapeHtml(defaultMode)}">
     <section id="arena" class="battle-scene intensity-low" aria-label="Token Boxer battle meter">
-      <div class="battle-sky"></div>
-      <div class="battle-card opponent-card">
-        <div class="status-name">
-          <strong id="opponentName">SANDBAG</strong>
-          <span id="windowLabel">5H</span>
+      <div class="gym-atmosphere"></div>
+      <div class="manga-speed-lines" aria-hidden="true"></div>
+      <div class="impact-burst" aria-hidden="true"></div>
+      <div id="attackCaption" class="attack-caption" aria-hidden="true"></div>
+      <div class="gym-hud">
+        <div class="hud-topline">
+          <div class="hud-provider">
+            <span class="live-light"></span>
+            <strong id="opponentName">SANDBAG</strong>
+          </div>
+          <strong id="mainPercent">--% left</strong>
         </div>
-        <div class="hp-row">
-          <span>HP</span>
-          <div class="hp-track"><div id="bagMeterFill" class="hp-fill"></div></div>
+        <div class="usage-track">
+          <div id="bagMeterFill" class="usage-fill"></div>
+        </div>
+        <div class="hud-meta">
+          <span id="windowLabel">5H window</span>
+          <span id="resetInline">RESET --</span>
         </div>
       </div>
 
-      <div class="enemy-platform" aria-hidden="true">
+      <div class="training-zone" aria-hidden="true">
         <div class="sandbag-front">
-          <div class="bag-loop"></div>
-          <div class="bag-face-highlight"></div>
           <div class="bag-impact bag-impact-one"></div>
           <div class="bag-impact bag-impact-two"></div>
         </div>
       </div>
 
-      <div class="player-platform" aria-hidden="true">
-        <div class="boxer-back">
-          <div class="boxer-back-head"></div>
-          <div class="boxer-back-ear boxer-back-ear-left"></div>
-          <div class="boxer-back-ear boxer-back-ear-right"></div>
-          <div class="boxer-back-neck"></div>
-          <div class="boxer-back-body"></div>
-          <div class="boxer-back-arm boxer-back-arm-left"></div>
-          <div class="boxer-back-arm boxer-back-arm-right"></div>
-          <div class="boxer-back-glove boxer-back-glove-left"></div>
-          <div class="boxer-back-glove boxer-back-glove-right"></div>
-          <div class="boxer-back-leg boxer-back-leg-left"></div>
-          <div class="boxer-back-leg boxer-back-leg-right"></div>
-        </div>
+      <div class="boxer-zone" aria-hidden="true">
+        <div class="boxer-sprite"></div>
       </div>
 
-      <div class="battle-card player-card">
-        <div class="status-name">
-          <strong>TOKEN BOXER</strong>
-          <span id="mainPercent">--% left</span>
-        </div>
-        <div class="hp-row">
-          <span>HP</span>
-          <div class="hp-track"><div id="playerMeterFill" class="hp-fill"></div></div>
-        </div>
-        <div class="xp-row"><div id="xpMeterFill" class="xp-fill"></div></div>
-      </div>
-
-      <div class="battle-dialog">
-        <div class="dialog-copy">
-          <strong>What will Token Boxer track?</strong>
+      <div class="gym-console">
+        <div class="console-status">
           <span id="mainSource">Waiting for usage data</span>
         </div>
-        <div class="command-grid" aria-label="Usage mode">
+        <div class="mode-switch" aria-label="Usage mode">
           <button type="button" data-mode="combined">Combined</button>
           <button type="button" data-mode="claude">Claude</button>
           <button type="button" data-mode="codex">Codex</button>
-          <button id="refreshButton" type="button">Refresh</button>
+          <button id="refreshButton" class="refresh-button" type="button" aria-label="Refresh" title="Refresh">
+            <span class="refresh-mark"></span>
+          </button>
         </div>
       </div>
     </section>

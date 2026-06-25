@@ -33,6 +33,22 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("tokenBoxer.refresh", async () => {
       const payload = await viewProvider.refresh();
       updateStatusBar(statusBar, payload);
+    }),
+    vscode.commands.registerCommand("tokenBoxer.previewJab", async () => {
+      await openTokenBoxerView();
+      viewProvider.previewAttack("jab");
+    }),
+    vscode.commands.registerCommand("tokenBoxer.previewOneTwo", async () => {
+      await openTokenBoxerView();
+      viewProvider.previewAttack("one-two");
+    }),
+    vscode.commands.registerCommand("tokenBoxer.previewHook", async () => {
+      await openTokenBoxerView();
+      viewProvider.previewAttack("hook");
+    }),
+    vscode.commands.registerCommand("tokenBoxer.previewUppercut", async () => {
+      await openTokenBoxerView();
+      viewProvider.previewAttack("uppercut");
     })
   );
 
@@ -77,6 +93,11 @@ export function activate(context: vscode.ExtensionContext): void {
 
   startTimer();
   void refresh();
+
+  async function openTokenBoxerView(): Promise<void> {
+    await vscode.commands.executeCommand("workbench.view.explorer");
+    await vscode.commands.executeCommand("tokenBoxer.view.focus");
+  }
 }
 
 export function deactivate(): void {}
