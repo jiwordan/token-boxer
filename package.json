@@ -1,0 +1,83 @@
+{
+  "name": "token-boxer",
+  "displayName": "Token Boxer",
+  "description": "A VS Code usage meter that turns Claude Code and Codex limits into a boxing bag stamina gauge.",
+  "version": "0.0.1",
+  "publisher": "local-dev",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:tokenBoxer.view",
+    "onCommand:tokenBoxer.openView",
+    "onCommand:tokenBoxer.refresh"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "tokenBoxer.openView",
+        "title": "Token Boxer: Open"
+      },
+      {
+        "command": "tokenBoxer.refresh",
+        "title": "Token Boxer: Refresh Usage"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "tokenBoxer.view",
+          "name": "Token Boxer",
+          "type": "webview"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Token Boxer",
+      "properties": {
+        "tokenBoxer.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 10,
+          "minimum": 3,
+          "description": "How often Token Boxer refreshes usage snapshots."
+        },
+        "tokenBoxer.defaultMode": {
+          "type": "string",
+          "default": "combined",
+          "enum": [
+            "combined",
+            "claude",
+            "codex"
+          ],
+          "description": "The usage meter shown first in the Token Boxer view."
+        },
+        "tokenBoxer.claudeUsageFile": {
+          "type": "string",
+          "default": "",
+          "description": "Optional JSON file containing Claude Code usage data. Relative paths resolve from the workspace root."
+        },
+        "tokenBoxer.codexUsageFile": {
+          "type": "string",
+          "default": "",
+          "description": "Optional JSON file containing Codex usage data. Relative paths resolve from the workspace root."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.8",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.5.2",
+    "@vscode/vsce": "^2.32.0"
+  }
+}
